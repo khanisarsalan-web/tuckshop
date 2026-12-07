@@ -1,0 +1,8 @@
+{
+  "name": "Tuck Shop",
+  "short_name": "Tuck Shop",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#e2483d"
+}
