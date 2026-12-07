@@ -223,7 +223,7 @@ async function signOut() { Scanner.stop(); await sb.auth.signOut(); S.me = null;
 // ---------- navigation ----------
 const ROLE_TABS = {
   owner: [['dash', 'Dashboard'], ['activity', 'Activity'], ['stock', 'Stock'], ['products', 'Products'], ['staff', 'Staff'], ['sell', 'Sell']],
-  manager: [['stockin', 'Stock in'], ['check', 'Spot check']],
+  manager: [['stockin', 'Stock in'], ['check', 'Spot check'], ['products', 'Products']],
   seller: [['sell', 'Sell']]
 };
 function setTabs(list) {
@@ -295,6 +295,17 @@ async function refreshSellHeader() {
     if (!list.children.length) list.append(el('p', { class: 'muted' }, 'No sales yet today.'));
   }
   renderCart();
+}
+function logText(l) {
+  const n = l.new || {}, o = l.old || {};
+  if (l.action === 'added') return `added product ${n.name}: cost ${money(n.cost)}, price ${money(n.price)}`;
+  const ch = [];
+  if (o.name !== n.name) ch.push(`renamed ${o.name} to ${n.name}`);
+  if (Number(o.price) !== Number(n.price)) ch.push(`price ${money(o.price)} → ${money(n.price)}`);
+  if (Number(o.cost) !== Number(n.cost)) ch.push(`cost ${money(o.cost)} → ${money(n.cost)}`);
+  if (o.barcode !== n.barcode) ch.push('barcode changed');
+  if (o.active !== n.active) ch.push(n.active ? 'put back on sale' : 'hidden');
+  return `changed ${n.name}: ${ch.join(', ')}`;
 }
 function itemsText(items) { return items.map(i => `${i.qty} × ${pname(i.product_id)}`).join(', '); }
 function saleRow(s, isPending) {
@@ -370,7 +381,12 @@ function productPicker(onPick, { label = 'Product' } = {}) {
   const sel = el('select', { onchange: () => onPick(byId(sel.value)) }, el('option', { value: '' }, 'Choose…'), S.products.filter(p => p.active).map(p => el('option', { value: p.id }, p.name)));
   const cam = camBox(code => {
     const p = byCode(code);
-    if (!p) { beep(false); return toast(`Barcode ${code} is not in the product list.`, true); }
+    if (!p) {
+      beep(false);
+      ask({ title: 'New barcode', text: `Barcode ${code} is not in the product list. Add it as a new product?`, confirm: 'Add product', cancel: 'Not now' })
+        .then(ok => { if (ok) { store.set('newCode', code); go('products'); } });
+      return;
+    }
     beep(); sel.value = p.id; onPick(p);
   });
   return { node: el('div', {}, cam, el('label', {}, label), sel), set: id => (sel.value = id || '') };
@@ -448,13 +464,14 @@ const who = id => S.names[id] || 'Someone';
 VIEWS.dash = async () => {
   const k = store.get('period', 'today'); const [from, to] = periodRange(k);
   await Promise.all([loadNames(), loadProducts()]);
-  const [sales, closings, checks, levels, stockIns, recentDays] = await Promise.all([
+  const [sales, closings, checks, levels, stockIns, recentDays, plog] = await Promise.all([
     fetchAll(() => sb.from('sales').select('*,sale_items(*)').gte('business_day', from).lte('business_day', to).order('sold_at')),
     sb.from('closings').select('*').gte('business_day', addDays(from, -7)).lte('business_day', to).then(r => r.data || []),
     sb.from('spot_checks').select('*').order('created_at', { ascending: false }).limit(50).then(r => r.data || []),
     sb.rpc('stock_levels').then(r => r.data || []),
     sb.from('stock_in').select('*').gte('created_at', new Date(Date.parse(from + 'T00:00:00+05:00')).toISOString()).then(r => r.data || []),
-    fetchAll(() => sb.from('sales').select('business_day').gte('business_day', addDays(dayOf(), -7)))
+    fetchAll(() => sb.from('sales').select('business_day').gte('business_day', addDays(dayOf(), -7))),
+    sb.from('product_log').select('*').gte('changed_at', new Date(Date.now() - 7 * 864e5).toISOString()).order('changed_at', { ascending: false }).then(r => r.data || [])
   ]);
   const hadSales = new Set(recentDays.map(r => r.business_day));
   const live = sales.filter(s => !s.voided_at);
@@ -478,6 +495,7 @@ VIEWS.dash = async () => {
     const p = byId(c.product_id) || {}, gap = c.counted - c.expected;
     alerts.push([gap < 0 ? 'bad' : 'warn', `Spot check ${fmtDT(c.created_at)} by ${who(c.created_by)}: ${p.name || ''} ${Math.abs(gap)} ${gap < 0 ? 'missing' : 'extra'} (${money(Math.abs(gap) * (p.price || 0))}). Review in Stock.`]);
   }
+  for (const l of plog.filter(l => l.changed_by !== S.me.id)) alerts.push(['warn', `${who(l.changed_by)} ${logText(l)} (${fmtDT(l.changed_at)}).`]);
   for (const s of sales.filter(s => s.voided_at)) alerts.push(['warn', `Sale cancelled by ${who(s.voided_by)} at ${fmtDT(s.voided_at)}: ${money(s.total)}, reason “${s.void_reason || ''}”.`]);
   for (const s of sales.filter(s => s.after_close && !s.voided_at)) alerts.push(['warn', `Sale of ${money(s.total)} at ${fmtDT(s.sold_at)} reached the system after the day was closed.`]);
   for (const s of sales.filter(s => !s.voided_at && Date.parse(s.synced_at) - Date.parse(s.sold_at) > 2 * 3600e3)) alerts.push(['warn', `Sale of ${money(s.total)} made at ${fmtDT(s.sold_at)} uploaded late, at ${fmtDT(s.synced_at)} (phone was offline).`]);
@@ -512,13 +530,15 @@ VIEWS.activity = async () => {
   const pick = el('input', { type: 'date', value: day, max: dayOf(), onchange: () => { store.set('actDay', pick.value || dayOf()); go('activity'); } });
   await loadNames();
   const start = new Date(Date.parse(day + 'T00:00:00+05:00')).toISOString(), end = new Date(Date.parse(addDays(day, 1) + 'T00:00:00+05:00')).toISOString();
-  const [sales, ins, checks, closing] = await Promise.all([
+  const [sales, ins, checks, closing, plog] = await Promise.all([
     fetchAll(() => sb.from('sales').select('*,sale_items(*)').eq('business_day', day).order('sold_at')),
     sb.from('stock_in').select('*').gte('created_at', start).lt('created_at', end).then(r => r.data || []),
     sb.from('spot_checks').select('*').gte('created_at', start).lt('created_at', end).then(r => r.data || []),
-    sb.from('closings').select('*').eq('business_day', day).maybeSingle().then(r => r.data)
+    sb.from('closings').select('*').eq('business_day', day).maybeSingle().then(r => r.data),
+    sb.from('product_log').select('*').gte('changed_at', start).lt('changed_at', end).then(r => r.data || [])
   ]);
   const ev = [];
+  for (const l of plog) ev.push([l.changed_at, el('div', { class: 'row' }, el('div', { class: 'grow' }, el('b', {}, fmtTime(l.changed_at)), ` ${who(l.changed_by)} ${logText(l)}`), el('span', { class: 'badge b-warn' }, 'Product'))]);
   for (const s of sales) ev.push([s.sold_at, el('div', { class: 'row' }, el('div', { class: 'grow' + (s.voided_at ? ' void' : '') }, el('b', {}, fmtTime(s.sold_at)), ` Sale by ${who(s.created_by)}: `, itemsText(s.sale_items),
     s.voided_at ? el('div', { class: 'small' }, `Cancelled by ${who(s.voided_by)} at ${fmtTime(s.voided_at)}: ${s.void_reason}`) : null,
     s.after_close ? el('span', { class: 'badge b-warn' }, 'after closing') : null), el('b', { class: s.voided_at ? 'void' : '' }, money(s.total)))]);
@@ -585,6 +605,8 @@ VIEWS.products = async () => {
     if (error) return toast(error.code === '23505' ? 'Another product already has this barcode.' : errMsg(error), true);
     toast('Saved'); go('products');
   } }, 'Save product');
+  const newCode = store.get('newCode', null);
+  if (newCode) { store.set('newCode', null); setTimeout(() => { fillForm(null); code.value = newCode; name.focus(); }, 0); }
   fill($app, el('h1', {}, 'Products'),
     el('div', { class: 'card scroll' }, el('table', {}, el('tr', {}, el('th', {}, 'Product'), el('th', { class: 'n' }, 'Cost'), el('th', { class: 'n' }, 'Price'), el('th', { class: 'n' }, 'Margin'), el('th', {}, '')),
       S.products.length ? S.products.map(p => el('tr', {}, el('td', {}, p.name, el('div', { class: 'small muted' }, p.barcode || 'no barcode', !p.active ? ' · hidden' : '')),
@@ -596,7 +618,8 @@ VIEWS.products = async () => {
       el('div', { class: 'grid2' }, el('div', {}, el('label', {}, 'Cost price (Rs)'), cost), el('div', {}, el('label', {}, 'Sale price (Rs)'), price)),
       el('div', { class: 'grid2' }, el('div', {}, el('label', {}, 'Warn when stock is at'), low), el('div', {}, el('label', {}, 'On sale'), active)),
       el('div', { style: 'margin-top:14px' }, save), el('button', { class: 'ghost', style: 'width:100%;margin-top:6px', onclick: () => fillForm(null) }, 'New product instead')),
-    el('p', { class: 'muted small' }, 'A price change applies to sales from now on. Past sales keep the price and cost they were sold at.'));
+    el('p', { class: 'muted small' }, 'A price change applies to sales from now on. Past sales keep the price and cost they were sold at.',
+      S.me.role === 'manager' ? ' The owner sees every product you add or change.' : ''));
 };
 
 // ========== OWNER: STAFF ==========
