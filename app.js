@@ -283,15 +283,16 @@ async function refreshSellHeader() {
     ySales && !yClosed ? el('div', { class: 'banner warn row' }, el('span', { class: 'grow' }, 'Yesterday was not closed.'),
       el('button', { onclick: () => closeDay(addDays(today, -1)) }, 'Close yesterday')) : null,
     closed ? el('div', { class: 'banner ok' }, `Today closed at ${fmtTime(closed.closed_at)}: ${plural(closed.sales_count, 'sale')}, ${money(closed.total)}.`) : null,
-    el('div', { class: 'grid2' },
-      el('div', { class: 'kpi' }, el('span', {}, 'Today\'s sales'), el('b', {}, money(tot)), el('span', {}, `${n} sale${n === 1 ? '' : 's'}`)),
-      el('div', { class: 'kpi' }, el('span', {}, 'Upload'), el('b', {}, pend.length ? `${pend.length} waiting` : 'All saved'),
-        el('span', {}, pend.some(p => p.error) ? 'Problem: ' + pend.find(p => p.error).error : (navigator.onLine ? 'Online' : 'Offline, will retry'))))
+    pend.length ? el('div', { class: 'small muted', style: 'margin-bottom:8px' }, pend.some(p => p.error) ? 'Problem saving a sale: ' + pend.find(p => p.error).error
+      : `${plural(pend.length, 'sale')} saving… ${navigator.onLine ? '' : '(no internet, will save when it is back)'}`) : null
   );
+  const sum = document.getElementById('todaySum');
+  if (sum) sum.textContent = `${money(tot)} · ${plural(n, 'sale')}`;
+  const cb = document.getElementById('closeBtn'); if (cb) cb.hidden = !!closed;
   const list = document.getElementById('todayList');
   if (list) {
-    fill(list, ...pend.map(s => saleRow({ ...s, sold_at: s.sold_at, sale_items: s.items.map(i => ({ product_id: i.p, qty: i.q, price: i.price })) }, true)),
-      ...todays.map(s => saleRow(s, false)));
+    fill(list, [...pend.slice().reverse().map(s => saleRow({ ...s, sold_at: s.sold_at, sale_items: s.items.map(i => ({ product_id: i.p, qty: i.q, price: i.price })) }, true)),
+      ...todays.map(s => saleRow(s, false))].slice(0, 8));
     if (!list.children.length) list.append(el('p', { class: 'muted' }, 'No sales yet today.'));
   }
   renderCart();
@@ -371,8 +372,10 @@ VIEWS.sell = async () => {
   fill($app, sellHeader, cam,
     S.products.some(p => p.active) ? tiles : el('div', { class: 'banner warn' }, 'No products yet. The owner adds them in Products.'),
     el('div', { class: 'card cart', id: 'cart' }),
-    el('div', { class: 'row' }, el('h2', { class: 'grow' }, 'Today'), el('button', { onclick: () => closeDay(dayOf()) }, 'Close day')),
-    el('div', { class: 'card list', id: 'todayList' }));
+    el('div', { class: 'row', style: 'margin-top:18px' }, el('h2', { class: 'grow', style: 'margin:0' }, 'Today'), el('b', { id: 'todaySum' })),
+    el('div', { class: 'card list', id: 'todayList' }),
+    el('button', { class: 'big', id: 'closeBtn', style: 'margin-top:8px', onclick: () => closeDay(dayOf()) }, 'Close day'),
+    el('p', { class: 'muted small' }, 'Tap Close day once, when the shop closes for the night.'));
   renderCart(); await refreshSellHeader();
 };
 
