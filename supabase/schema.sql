@@ -294,7 +294,18 @@ drop policy if exists p_spot_read on public.spot_checks;
 create policy p_spot_read on public.spot_checks for select to authenticated
   using (my_role() = 'owner' or created_by = auth.uid());
 
--- Nobody but the owner's product screen writes tables directly
+-- Grants: signed-in users may read (row rules above decide what), only products is written directly
+-- (and only by the owner, per its policy). Everything else is written through the functions.
+grant usage on schema public to authenticated;
+grant select on public.profiles, public.products, public.stock_in, public.sales,
+  public.sale_items, public.closings, public.spot_checks to authenticated;
+grant insert, update on public.products to authenticated;
 revoke insert, update, delete on public.profiles, public.stock_in, public.sales,
   public.sale_items, public.closings, public.spot_checks from anon, authenticated;
-revoke all on all functions in schema public from anon;
+revoke all on all tables in schema public from anon;
+revoke all on all functions in schema public from anon, public;
+grant execute on function public.my_role(), public.today_pk(), public.stock_of(uuid),
+  public.record_sale(uuid, timestamptz, jsonb), public.void_sale(uuid, text), public.close_day(date),
+  public.reopen_day(date), public.add_stock(uuid, int, numeric, text), public.spot_check(uuid, int),
+  public.apply_spot_check(uuid), public.set_staff(uuid, text, text), public.stock_levels()
+  to authenticated;
