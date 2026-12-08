@@ -83,3 +83,38 @@ dialog .row{justify-content:flex-end;margin-top:16px}
 .login{max-width:400px;margin:24px auto}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 [hidden]{display:none!important}
+/* photos, manager home, steppers */
+.thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:#eee;display:inline-block}
+.thumb.lg{width:64px;height:64px}
+.thumb.none{background:repeating-linear-gradient(45deg,#eee 0 6px,#f6f6f6 6px 12px)}
+.tile.ph{display:flex;flex-direction:column;align-items:stretch;padding:6px;gap:4px;text-align:center}
+.tile .tthumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#eee}
+.tile .tthumb.none{display:none}
+.tn{display:block}
+.pname{font-size:20px}
+.homeBtn{display:flex;align-items:center;gap:16px;width:100%;min-height:110px;margin-bottom:12px;text-align:start;font-size:22px;background:var(--red);border-color:var(--red);color:#fff;border-radius:18px}
+.homeBtn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.homeBtn .ic{font-size:40px;line-height:1}
+.homeBtn b{display:block;font-size:24px}
+.homeBtn small{display:block;font-weight:500;font-size:15px;opacity:.85}
+.backbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.backbar h1{margin:0}
+.stepper{display:flex;gap:8px;align-items:center}
+.stepper button{min-width:64px;min-height:64px;font-size:32px;padding:0;border-radius:14px}
+.stepper .stepNum{flex:1;text-align:center;font-size:30px;font-weight:700;min-height:64px}
+.bigNum{font-size:28px;font-weight:700;min-height:60px;text-align:center}
+.photoBox{display:flex;flex-direction:column;gap:8px}
+.photoBox img{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:#111}
+.photoBox .prev{width:100%;height:160px;object-fit:contain;border-radius:10px;background:#111}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:56px;border:1px solid #cfccc5;border-radius:10px;background:#fff;color:var(--ink);font-weight:700;font-size:18px;margin:0;cursor:pointer;position:relative;overflow:hidden}
+.filebtn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.fileIn{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.big-photo{width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#111}
+#who .lang{font-weight:700}
+#who .nm{margin-inline-end:2px}
+button.small{min-height:38px;font-size:14px}
+/* Urdu */
+html[lang=ur] body{font-family:"Noto Nastaliq Urdu",system-ui,sans-serif;line-height:2}
+html[lang=ur] h1,html[lang=ur] h2{line-height:1.9}
+html[lang=ur] input,html[lang=ur] button{font-family:inherit}
+html[lang=ur] .banner{line-height:2}
