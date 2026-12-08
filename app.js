@@ -363,7 +363,7 @@ function go(view) {
   window.scrollTo(0, 0);
 }
 
-function renderWho() { fill($who, el('span', { class: 'nm' }, S.me.name || S.me.username), langBtn(), el('button', { onclick: signOut }, t('Sign out'))); }
+function renderWho() { fill($who, langBtn(), el('button', { onclick: signOut }, t('Sign out'))); }
 async function boot() {
   const { data } = await sb.auth.getSession(); S.session = data.session;
   if (!S.session) return viewLogin();
