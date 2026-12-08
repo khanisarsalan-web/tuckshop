@@ -1,4 +1,4 @@
-/* Tuck Shop, Phase 1 (water pilot). Plain JS, no build step. */
+/* Tuck Shop. Plain JS, no build step. */
 (() => {
 'use strict';
 const CFG = window.TS_CONFIG || {};
@@ -63,7 +63,7 @@ const UR = {
   'Camera not available. Use the buttons below.': 'کیمرہ دستیاب نہیں۔ نیچے والے بٹن استعمال کریں۔',
   // seller
   'Today': 'آج', 'Close day': 'دن بند کریں', 'Tap Close day once, when the shop closes for the night.': 'رات کو دکان بند کرتے وقت ایک بار "دن بند کریں" دبائیں۔',
-  'Scan a bottle or tap a button to start a sale.': 'بوتل اسکین کریں یا تصویر دبائیں۔', 'Total': 'کل رقم', 'Done': 'مکمل', 'Clear': 'صاف کریں',
+  'Scan an item or tap its picture to start a sale.': 'چیز اسکین کریں یا اس کی تصویر دبائیں۔', 'Total': 'کل رقم', 'Done': 'مکمل', 'Clear': 'صاف کریں',
   'Day is closed': 'دن بند ہے', 'each': 'فی عدد', 'No sales yet today.': 'آج ابھی کوئی فروخت نہیں ہوئی۔', 'Uploading': 'جا رہا ہے',
   'Today is closed': 'آج کا دن بند ہے', 'Sale saved': 'فروخت محفوظ ہو گئی', 'Yesterday was not closed.': 'کل کا دن بند نہیں ہوا۔', 'Close yesterday': 'کل کا دن بند کریں',
   'Cancel this sale?': 'یہ فروخت منسوخ کریں؟', 'The owner will see this cancellation and the reason.': 'مالک یہ منسوخی اور اس کی وجہ دیکھے گا۔',
@@ -77,10 +77,10 @@ const UR = {
   '(no internet, will save when it is back)': '(انٹرنیٹ نہیں، آنے پر محفوظ ہو جائے گی)', 'Problem saving a sale: ': 'فروخت محفوظ کرنے میں مسئلہ: ',
   'Today closed at {t}: {s}, {m}.': 'آج کا دن {t} پر بند ہوا: {s}، {m}۔', 'Closed: {s}, {m}': 'بند ہو گیا: {s}، {m}', '{s} saving…': '{s} محفوظ ہو رہی ہیں…',
   // manager
-  'Stock arrived': 'مال آیا', 'Add new stock to the shop': 'نیا مال اسٹاک میں ڈالیں', 'Count stock': 'گنتی کریں', 'Count bottles on the shelf': 'شیلف پر بوتلیں گنیں',
+  'Stock arrived': 'مال آیا', 'Add new stock to the shop': 'نیا مال اسٹاک میں ڈالیں', 'Count stock': 'گنتی کریں', 'Count items on the shelf': 'شیلف پر چیزیں گنیں',
   'Last entries': 'آخری اندراج', 'Nothing added yet.': 'ابھی کچھ شامل نہیں ہوا۔', 'Scan the item, or tap its picture': 'چیز اسکین کریں یا اس کی تصویر دبائیں',
-  'Item not in the list? Add a new item': 'چیز لسٹ میں نہیں؟ نئی چیز شامل کریں', 'How many bottles came?': 'کتنی بوتلیں آئیں؟',
-  'Total amount on the bill for this item (Rs)': 'اس چیز پر بل میں کل رقم (روپے)', 'One bottle = {m}': 'ایک بوتل = {m}',
+  'Item not in the list? Add a new item': 'چیز لسٹ میں نہیں؟ نئی چیز شامل کریں', 'How many came?': 'کتنے عدد آئے؟',
+  'Total amount on the bill for this item (Rs)': 'اس چیز پر بل میں کل رقم (روپے)', 'One piece = {m}': 'ایک عدد = {m}',
   'Photo of the bill': 'بل کی تصویر', 'Take photo': 'تصویر لیں', 'Retake': 'دوبارہ لیں', 'Same bill as the last item': 'وہی بل جو پچھلی چیز کا تھا',
   'Using the bill photo from the last item': 'پچھلی چیز والے بل کی تصویر لگ گئی', 'Save': 'محفوظ کریں', 'Saving…': 'محفوظ ہو رہا ہے…',
   'Saved: {n} × {p}': 'محفوظ ہو گیا: {n} × {p}', 'Enter how many': 'تعداد لکھیں', 'Enter the bill amount': 'بل کی رقم لکھیں',
@@ -91,12 +91,12 @@ const UR = {
   'If writing is hard, leave these empty. The owner will fill them in.': 'لکھنا مشکل ہو تو خالی چھوڑ دیں۔ مالک خود لکھ دے گا۔',
   'Send to owner': 'مالک کو بھیجیں', 'Sent to the owner. They will check the name and price.': 'مالک کو بھیج دیا گیا۔ وہ نام اور قیمت دیکھے گا۔',
   'Add its stock now': 'ابھی اس کا مال شامل کریں', 'Waiting for owner': 'مالک کی منظوری باقی', 'Another product already has this barcode.': 'یہ بارکوڈ پہلے سے کسی اور چیز کا ہے۔',
-  'Count every bottle of one item, including the fridge and the back.': 'ایک چیز کی ساری بوتلیں گنیں، فریج اور پیچھے والی بھی۔',
-  'How many on the shelf?': 'شیلف پر کتنی ہیں؟', 'Save count': 'گنتی محفوظ کریں', 'Enter the count': 'گنتی لکھیں',
-  '{p}: matches, {n} on the shelf.': '{p}: ٹھیک ہے، شیلف پر {n}۔', '{p}: should be {e}, counted {c}. {g} missing.': '{p}: ہونی چاہئیں {e}، گنی گئیں {c}۔ {g} کم ہیں۔',
-  '{p}: should be {e}, counted {c}. {g} extra.': '{p}: ہونی چاہئیں {e}، گنی گئیں {c}۔ {g} زیادہ ہیں۔', 'Count another item': 'دوسری چیز گنیں', 'Bill': 'بل', 'Close': 'بند کریں'
+  'Count every piece of one item, including the fridge and the back.': 'ایک چیز کے سارے عدد گنیں، فریج اور پیچھے والے بھی۔',
+  'How many on the shelf?': 'شیلف پر کتنے ہیں؟', 'Save count': 'گنتی محفوظ کریں', 'Enter the count': 'گنتی لکھیں',
+  '{p}: matches, {n} on the shelf.': '{p}: ٹھیک ہے، شیلف پر {n}۔', '{p}: should be {e}, counted {c}. {g} missing.': '{p}: ہونے چاہئیں {e}، گنے گئے {c}۔ {g} کم ہیں۔',
+  '{p}: should be {e}, counted {c}. {g} extra.': '{p}: ہونے چاہئیں {e}، گنے گئے {c}۔ {g} زیادہ ہیں۔', 'Count another item': 'دوسری چیز گنیں', 'Bill': 'بل', 'Close': 'بند کریں'
 };
-const UR_W = { sale: 'فروخت', bottle: 'بوتلیں' };
+const UR_W = { sale: 'فروخت', item: 'عدد' };
 let LANG = store.get('lang', 'en');
 const t = s => (LANG === 'ur' && UR[s]) || s;
 const tf = (s, v) => t(s).replace(/\{(\w)\}/g, (_, k) => v[k]);
@@ -473,7 +473,7 @@ function renderCart() {
     cart.length ? el('ul', {}, cart.map(l => el('li', {},
       el('span', { class: 'nm' }, pname(l.p), el('br'), el('span', { class: 'small muted' }, money(l.price) + ' ' + t('each'))),
       el('span', { class: 'qty', dir: 'ltr' }, el('button', { onclick: () => { l.q--; cart = cart.filter(x => x.q > 0); renderCart(); }, 'aria-label': 'One less' }, '−'), el('b', {}, l.q),
-        el('button', { onclick: () => { l.q++; renderCart(); }, 'aria-label': 'One more' }, '+'))))) : el('p', { class: 'muted' }, t('Scan a bottle or tap a button to start a sale.')),
+        el('button', { onclick: () => { l.q++; renderCart(); }, 'aria-label': 'One more' }, '+'))))) : el('p', { class: 'muted' }, t('Scan an item or tap its picture to start a sale.')),
     el('div', { class: 'total' }, el('span', {}, t('Total')), el('span', {}, money(total))),
     el('button', { class: 'primary big', disabled: !cart.length || !!S.closedToday, onclick: completeSale }, S.closedToday ? t('Day is closed') : cart.length ? `${t('Done')} · ${money(total)}` : t('Done')),
     cart.length ? el('button', { class: 'ghost', style: 'width:100%;margin-top:6px', onclick: () => { cart = []; renderCart(); } }, t('Clear')) : null);
@@ -542,7 +542,7 @@ VIEWS.mhome = async () => {
   const recent = el('div', { class: 'card list' });
   fill($app,
     el('button', { class: 'homeBtn', onclick: () => go('arrived') }, el('span', { class: 'ic' }, '📦'), el('span', {}, el('b', {}, t('Stock arrived')), el('small', {}, t('Add new stock to the shop')))),
-    el('button', { class: 'homeBtn alt', onclick: () => go('count') }, el('span', { class: 'ic' }, '🔢'), el('span', {}, el('b', {}, t('Count stock')), el('small', {}, t('Count bottles on the shelf')))),
+    el('button', { class: 'homeBtn alt', onclick: () => go('count') }, el('span', { class: 'ic' }, '🔢'), el('span', {}, el('b', {}, t('Count stock')), el('small', {}, t('Count items on the shelf')))),
     el('h2', {}, t('Last entries')), recent);
   await recentStock(recent);
 };
@@ -556,7 +556,7 @@ VIEWS.arrived = async () => {
     const qty = stepper(1, 1);
     const amt = el('input', { type: 'number', inputmode: 'decimal', min: 0, class: 'bigNum', placeholder: '0', dir: 'ltr' });
     const per = el('p', { class: 'muted', dir: 'auto' });
-    const upd = () => { const q = qty.v, a = Number(amt.value); per.textContent = q > 0 && a > 0 ? tf('One bottle = {m}', { m: rs2(a / q) }) : ''; };
+    const upd = () => { const q = qty.v, a = Number(amt.value); per.textContent = q > 0 && a > 0 ? tf('One piece = {m}', { m: rs2(a / q) }) : ''; };
     qty.onChange(upd); amt.addEventListener('input', upd);
     const bill = photoInput(t('Photo of the bill'));
     const last = store.get('lastBill', null);
@@ -577,7 +577,7 @@ VIEWS.arrived = async () => {
     } }, t('Save'));
     fill(body, el('div', { class: 'card' },
       el('div', { class: 'row' }, thumb(p.photo_path, 'thumb lg'), el('b', { class: 'grow pname' }, p.name), el('button', { class: 'chip', onclick: step1 }, t('Change'))),
-      el('label', {}, t('How many bottles came?')), qty.node,
+      el('label', {}, t('How many came?')), qty.node,
       el('label', {}, t('Total amount on the bill for this item (Rs)')), amt, per,
       bill.node, el('div', { style: 'margin-top:14px' }, save)));
     window.scrollTo(0, 0);
@@ -590,7 +590,7 @@ VIEWS.arrived = async () => {
 VIEWS.count = async () => {
   await loadProducts(); await signUrls(S.products.map(p => p.photo_path));
   const body = el('div');
-  const step1 = () => fill(body, el('p', { class: 'muted' }, t('Count every bottle of one item, including the fridge and the back.')), itemPicker(step2));
+  const step1 = () => fill(body, el('p', { class: 'muted' }, t('Count every piece of one item, including the fridge and the back.')), itemPicker(step2));
   function step2(p) {
     Scanner.stop();
     const n = stepper(0, 0), result = el('div');
@@ -714,11 +714,11 @@ VIEWS.dash = async () => {
     el('div', { class: 'grid4' },
       el('div', { class: 'kpi' }, el('span', {}, 'Sales'), el('b', {}, money(rev)), el('span', {}, plural(live.length, 'sale'))),
       el('div', { class: 'kpi' }, el('span', {}, 'Profit'), el('b', {}, money(rev - cogs)), el('span', {}, rev ? `${Math.round((rev - cogs) / rev * 100)}% margin` : '–')),
-      el('div', { class: 'kpi' }, el('span', {}, 'Bottles sold'), el('b', {}, units.toLocaleString()), el('span', {}, `${days.length} day${days.length > 1 ? 's' : ''}`)),
+      el('div', { class: 'kpi' }, el('span', {}, 'Items sold'), el('b', {}, units.toLocaleString()), el('span', {}, `${days.length} day${days.length > 1 ? 's' : ''}`)),
       el('div', { class: 'kpi' }, el('span', {}, 'Stock bought'), el('b', {}, money(stockIns.filter(r => dayOf(new Date(r.created_at)) <= to).reduce((a, r) => a + Number(r.bill_total ?? r.qty * r.unit_cost), 0))), el('span', {}, 'at cost'))),
     el('h2', {}, `Alerts (${alerts.length})`),
     alerts.length ? el('div', {}, alerts.map(([c, t]) => el('div', { class: 'banner ' + c }, t))) : el('div', { class: 'banner ok' }, 'Nothing needs your attention.'),
-    el('h2', {}, 'By brand'),
+    el('h2', {}, 'By product'),
     el('div', { class: 'card scroll' }, el('table', {}, el('tr', {}, el('th', {}, 'Product'), el('th', { class: 'n' }, 'Sold'), el('th', { class: 'n' }, 'Sales'), el('th', { class: 'n' }, 'Profit'), el('th', { class: 'n' }, 'In stock')),
       S.products.map(p => { const r = per[p.id] || { units: 0, rev: 0, cost: 0 }; return el('tr', {}, el('td', {}, p.name), el('td', { class: 'n' }, r.units), el('td', { class: 'n' }, money(r.rev)), el('td', { class: 'n' }, money(r.rev - r.cost)), el('td', { class: 'n' }, stockOf[p.id] ?? 0)); }))),
     el('h2', {}, 'By day'),
@@ -727,7 +727,7 @@ VIEWS.dash = async () => {
         return el('tr', {}, el('td', {}, el('a', { href: '#', onclick: e => { e.preventDefault(); store.set('actDay', d); go('activity'); } }, fmtDay(d))), el('td', { class: 'n' }, ds.length), el('td', { class: 'n' }, money(ds.reduce((a, s) => a + Number(s.total), 0))),
           el('td', {}, c ? el('span', {}, `${fmtTime(c.closed_at)} by ${who(c.closed_by)}`, c.business_day !== dayOf(new Date(c.closed_at)) ? el('span', { class: 'badge b-warn' }, ' next day') : null)
             : el('span', { class: 'badge ' + (d === today ? 'b-warn' : 'b-bad') }, d === today ? 'Open' : 'Not closed'))); }))),
-    el('p', { class: 'muted small' }, 'Profit = sales minus the cost price of the bottles sold. Expenses come in a later phase.'));
+    el('p', { class: 'muted small' }, 'Profit = sales minus the cost price of the items sold. Expenses come in a later phase.'));
 };
 
 // ========== OWNER: ACTIVITY (everything that happened on one day) ==========
@@ -750,7 +750,7 @@ VIEWS.activity = async () => {
     s.after_close ? el('span', { class: 'badge b-warn' }, 'after closing') : null), el('b', { class: s.voided_at ? 'void' : '' }, money(s.total)))]);
   for (const r of ins) ev.push([r.created_at, el('div', { class: 'row' }, el('div', { class: 'grow' }, el('b', {}, fmtTime(r.created_at)), ` Stock in by ${who(r.created_by)}: ${r.qty} × ${pname(r.product_id)}, bill ${money(r.bill_total ?? r.qty * r.unit_cost)}`, r.note ? ` (${r.note})` : ''), billBtn(r), el('span', { class: 'badge b-ok' }, '+' + r.qty))]);
   for (const c of checks) { const g = c.counted - c.expected; ev.push([c.created_at, el('div', { class: 'row' }, el('div', { class: 'grow' }, el('b', {}, fmtTime(c.created_at)), ` Spot check by ${who(c.created_by)}: ${pname(c.product_id)} expected ${c.expected}, counted ${c.counted}`), el('span', { class: 'badge ' + (g ? (g < 0 ? 'b-bad' : 'b-warn') : 'b-ok') }, g ? (g > 0 ? '+' : '') + g : 'OK'))]); }
-  if (closing) ev.push([closing.closed_at, el('div', { class: 'row' }, el('div', { class: 'grow' }, el('b', {}, fmtTime(closing.closed_at)), ` Day closed by ${who(closing.closed_by)}: ${plural(closing.sales_count, 'sale')}, ${plural(closing.units, 'bottle')}`), el('b', {}, money(closing.total)),
+  if (closing) ev.push([closing.closed_at, el('div', { class: 'row' }, el('div', { class: 'grow' }, el('b', {}, fmtTime(closing.closed_at)), ` Day closed by ${who(closing.closed_by)}: ${plural(closing.sales_count, 'sale')}, ${plural(closing.units, 'item')}`), el('b', {}, money(closing.total)),
     el('button', { class: 'chip', onclick: async () => { if (!(await ask({ title: 'Reopen this day?', text: 'The seller can add or cancel sales again until it is closed again.', confirm: 'Reopen' }))) return; const { error } = await sb.rpc('reopen_day', { p_day: day }); error ? toast(errMsg(error), true) : go('activity'); } }, 'Reopen'))]);
   ev.sort((a, b) => Date.parse(a[0]) - Date.parse(b[0]));
   const live = sales.filter(s => !s.voided_at);
@@ -791,7 +791,7 @@ VIEWS.products = async () => {
   const f = { id: null };
   const photoHolder = el('div'); let photo = null;
   const newPhoto = p => { photo = photoInput('Photo'); fill(photoHolder, p && p.photo_path ? el('div', { class: 'row' }, thumb(p.photo_path, 'thumb lg'), el('span', { class: 'muted small grow' }, 'Current photo. Take a new one to replace it.')) : null, photo.node); };
-  const name = el('input', { placeholder: 'e.g. Nestle Pure Life 500ml' });
+  const name = el('input', { placeholder: 'e.g. Lays Masala 50g' });
   const code = el('input', { inputmode: 'numeric', placeholder: 'Scan or type' });
   const cost = el('input', { type: 'number', inputmode: 'decimal', min: 0, step: '0.01' });
   const price = el('input', { type: 'number', inputmode: 'decimal', min: 0, step: '0.01' });
@@ -829,7 +829,7 @@ VIEWS.products = async () => {
     el('div', { class: 'card scroll' }, el('table', {}, el('tr', {}, el('th', {}, 'Product'), el('th', { class: 'n' }, 'Cost'), el('th', { class: 'n' }, 'Price'), el('th', { class: 'n' }, 'Margin'), el('th', {}, '')),
       S.products.length ? S.products.map(p => el('tr', {}, el('td', {}, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, thumb(p.photo_path), el('div', {}, p.name, el('div', { class: 'small muted' }, p.barcode || 'no barcode', !p.active ? ' · hidden' : '')))),
         el('td', { class: 'n' }, money(p.cost)), el('td', { class: 'n' }, money(p.price)), el('td', { class: 'n' }, p.price > 0 ? Math.round((p.price - p.cost) / p.price * 100) + '%' : '–'),
-        el('td', { class: 'n' }, el('button', { class: 'chip', onclick: () => fillForm(p) }, 'Edit')))) : el('tr', {}, el('td', { colspan: 5, class: 'muted' }, 'No products yet. Add your water brands below.')))),
+        el('td', { class: 'n' }, el('button', { class: 'chip', onclick: () => fillForm(p) }, 'Edit')))) : el('tr', {}, el('td', { colspan: 5, class: 'muted' }, 'No products yet. Add them below.')))),
     title,
     el('div', { class: 'card' }, el('label', {}, 'Name (brand and size)'), name,
       el('label', {}, 'Barcode'), el('div', { class: 'row' }, el('div', { class: 'grow' }, code), el('button', { onclick: () => fill(camHolder, camBox(c => { beep(); code.value = c; Scanner.stop(); fill(camHolder, ); toast('Barcode captured'); })) }, 'Scan')), camHolder,
